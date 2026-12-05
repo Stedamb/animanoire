@@ -1,0 +1,114 @@
+---
+/*
+ * The Anima Noire logo as inline SVG: a vector trace of the original JPEG
+ * logo (src/assets/logo.svg), one evenodd path. White, and the same size
+ * wherever it is used, so the loader's logo lands exactly on the header's.
+ *
+ * `draw` adds the loader animation: every contour's outline draws at once,
+ * then the fill fades in over it.
+ */
+import logoSvg from '@/assets/logo.svg?raw';
+
+interface Props {
+  draw?: boolean;
+  class?: string;
+}
+
+const { draw = false, class: className } = Astro.props;
+
+const d = logoSvg.match(/ d="([^"]+)"/)?.[1] ?? '';
+const contours = draw
+  ? d
+      .split(/(?=M )/)
+      .map((c) => c.trim())
+      .filter(Boolean)
+  : [];
+---
+
+<svg
+  viewBox="0 0 1080 1080"
+  class:list={['logo', { 'logo--draw': draw }, className]}
+  role="img"
+  aria-label="Anima Noire Tattoo Atelier"
+>
+  {draw && (
+    <g class="logo-outline">
+      {contours.map((c) => (
+        <path d={c} pathLength="1" />
+      ))}
+    </g>
+  )}
+  <path class="logo-fill" d={d} fill-rule="evenodd"></path>
+</svg>
+
+<style>
+  .logo {
+    display: block;
+    width: min(70vw, 420px);
+    height: auto;
+    color: #fff;
+    overflow: visible;
+  }
+
+  .logo-fill {
+    fill: currentColor;
+  }
+
+  /* Loader timeline */
+  .logo--draw {
+    animation: logo-breathe 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .logo--draw .logo-outline path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation:
+      logo-draw 1.6s cubic-bezier(0.65, 0, 0.35, 1) forwards,
+      logo-fade-out 0.5s ease 1.5s forwards;
+  }
+
+  .logo--draw .logo-fill {
+    opacity: 0;
+    animation: logo-fade-in 0.6s ease 1.3s forwards;
+  }
+
+  @keyframes logo-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes logo-fade-in {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes logo-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes logo-breathe {
+    from {
+      transform: scale(0.96);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo--draw,
+    .logo--draw .logo-outline path,
+    .logo--draw .logo-fill {
+      animation-duration: 0.01s;
+      animation-delay: 0s;
+    }
+  }
+</style>

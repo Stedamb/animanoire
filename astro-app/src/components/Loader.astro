@@ -1,24 +1,9 @@
 ---
-// Vector trace of public/logo.svg (which is a JPEG inside an SVG): one
-// evenodd path, split into its contours so each outline draws at once.
-import logoSvg from '@/assets/logo.svg?raw';
-
-const d = logoSvg.match(/ d="([^"]+)"/)?.[1] ?? '';
-const contours = d
-  .split(/(?=M )/)
-  .map((c) => c.trim())
-  .filter(Boolean);
+import Logo from '@/components/Logo.astro';
 ---
 
 <div id="loader" aria-hidden="true">
-  <svg viewBox="0 0 1080 1080" class="loader-logo">
-    <g class="loader-outline">
-      {contours.map((c) => (
-        <path d={c} pathLength="1" />
-      ))}
-    </g>
-    <path class="loader-fill" d={d} fill-rule="evenodd"></path>
-  </svg>
+  <Logo draw />
 </div>
 
 <!-- Full page loads: drop the loader before first paint once it has been seen this session. -->
@@ -124,70 +109,8 @@ const contours = d
     pointer-events: none;
   }
 
-  .loader-logo {
-    width: min(70vw, 420px);
-    height: auto;
-    color: #fff;
-    overflow: visible;
-    animation: loader-breathe 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  #loader.is-done .loader-logo {
+  #loader.is-done :global(.logo) {
     transform: scale(1.04);
     transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
-  }
-
-  .loader-outline path {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linejoin: round;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation:
-      loader-draw 1.6s cubic-bezier(0.65, 0, 0.35, 1) forwards,
-      loader-fade-out 0.5s ease 1.5s forwards;
-  }
-
-  .loader-fill {
-    fill: currentColor;
-    opacity: 0;
-    animation: loader-fade-in 0.6s ease 1.3s forwards;
-  }
-
-  @keyframes loader-draw {
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
-  @keyframes loader-fade-in {
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes loader-fade-out {
-    to {
-      opacity: 0;
-    }
-  }
-
-  @keyframes loader-breathe {
-    from {
-      transform: scale(0.96);
-    }
-    to {
-      transform: scale(1);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .loader-logo,
-    .loader-outline path,
-    .loader-fill {
-      animation-duration: 0.01s;
-      animation-delay: 0s;
-    }
   }
 </style>
