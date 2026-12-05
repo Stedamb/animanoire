@@ -21,26 +21,27 @@ const contours = d
   </svg>
 </div>
 
-<!-- Full page loads: drop the loader before first paint for returning visitors. -->
+<!-- Full page loads: drop the loader before first paint once it has been seen this session. -->
 <script is:inline>
   try {
-    if (localStorage.getItem('isSeen') === 'true') document.getElementById('loader')?.remove();
+    if (sessionStorage.getItem('loaderSeen') === 'true')
+      document.getElementById('loader')?.remove();
   } catch {}
 </script>
 
 <script>
   /*
-   * Astro's ClientRouter runs a script only once per session, even when a later
-   * page contains it again. So this registers listeners once and handles the
-   * loader of whichever page was just loaded, including after the logo link
-   * brings you back to the home page.
+   * Shown once per browser session. Astro's ClientRouter runs a script only
+   * once per session, even when a later page contains it again, so this
+   * registers listeners once and handles the loader of whichever page was
+   * just loaded (including after the logo link brings you back home).
    */
 
-  /** Shortest time the loader stays on screen: the draw-then-fill animation. */
-  const MIN_VISIBLE_MS = 2400;
+  /** How long the finished logo stays on screen before the page shows. */
+  const HOLD_AFTER_ANIMATION_MS = 300;
   /** Matches the `#loader` opacity transition. */
   const FADE_OUT_MS = 700;
-  const SEEN_KEY = 'isSeen';
+  const SEEN_KEY = 'loaderSeen';
 
   declare global {
     interface Window {
@@ -50,27 +51,30 @@ const contours = d
 
   const hasSeen = () => {
     try {
-      return localStorage.getItem(SEEN_KEY) === 'true';
+      return sessionStorage.getItem(SEEN_KEY) === 'true';
     } catch {
       return false;
     }
   };
 
+  const markSeen = () => {
+    try {
+      sessionStorage.setItem(SEEN_KEY, 'true');
+    } catch {}
+  };
+
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
   if (!window.__loaderReady) {
     window.__loaderReady = true;
 
-    // When the current loader appeared: from navigation start on a full page
-    // load, or when this script first runs after a client-side navigation.
-    let shownAt = document.readyState === 'complete' ? performance.now() : 0;
-
     document.addEventListener('astro:after-swap', () => {
-      shownAt = performance.now();
-      // Before the swapped page paints, so returning visitors never see it.
+      // Before the swapped page paints, so it never flashes once seen.
       if (hasSeen()) document.getElementById('loader')?.remove();
     });
 
     // Fires on the first load (after window `load`) and after each navigation.
-    document.addEventListener('astro:page-load', () => {
+    document.addEventListener('astro:page-load', async () => {
       const loader = document.getElementById('loader');
       if (!loader) return;
       if (hasSeen()) {
@@ -85,19 +89,21 @@ const contours = d
       const close = () => {
         if (closed) return;
         closed = true;
+        markSeen();
         loader.classList.add('is-done');
         setTimeout(() => {
           loader.remove();
           document.documentElement.style.overflow = '';
-          try {
-            localStorage.setItem(SEEN_KEY, 'true');
-          } catch {}
         }, FADE_OUT_MS);
       };
-
-      setTimeout(close, Math.max(MIN_VISIBLE_MS - (performance.now() - shownAt), 0));
       // Leaving the page before it finishes: don't keep the overlay around.
       document.addEventListener('astro:before-preparation', close, { once: true });
+
+      // The page is loaded by now; wait for the draw, fill and breathe to end.
+      const animations = loader.getAnimations({ subtree: true });
+      await Promise.allSettled(animations.map((animation) => animation.finished));
+      await wait(HOLD_AFTER_ANIMATION_MS);
+      close();
     });
   }
 </script>
