@@ -1,15 +1,32 @@
-<div
-  id="loader"
-  class="fixed inset-0 z-50 flex items-center justify-center bg-background transition-opacity duration-500"
->
-  <img
-    src="/logo.svg"
-    alt="Logo"
-    width="640"
-    height="640"
-    class="px-8 opacity-0 mix-blend-lighten transition-opacity duration-500"
-  />
+---
+// Vector trace of public/logo.svg (which is a JPEG inside an SVG): one
+// evenodd path, split into its contours so each outline draws at once.
+import logoSvg from '@/assets/logo.svg?raw';
+
+const d = logoSvg.match(/ d="([^"]+)"/)?.[1] ?? '';
+const contours = d
+  .split(/(?=M )/)
+  .map((c) => c.trim())
+  .filter(Boolean);
+---
+
+<div id="loader" aria-hidden="true">
+  <svg viewBox="0 0 1080 1080" class="loader-logo">
+    <g class="loader-outline">
+      {contours.map((c) => (
+        <path d={c} pathLength="1" />
+      ))}
+    </g>
+    <path class="loader-fill" d={d} fill-rule="evenodd"></path>
+  </svg>
 </div>
+
+<!-- Full page loads: drop the loader before first paint for returning visitors. -->
+<script is:inline>
+  try {
+    if (localStorage.getItem('isSeen') === 'true') document.getElementById('loader')?.remove();
+  } catch {}
+</script>
 
 <script>
   /*
@@ -19,10 +36,10 @@
    * brings you back to the home page.
    */
 
-  /** Shortest time the loader stays on screen, in ms. */
-  const MIN_VISIBLE_MS = 1500;
-  /** Matches the `duration-500` fade on the loader. */
-  const FADE_OUT_MS = 500;
+  /** Shortest time the loader stays on screen: the draw-then-fill animation. */
+  const MIN_VISIBLE_MS = 2400;
+  /** Matches the `#loader` opacity transition. */
+  const FADE_OUT_MS = 700;
   const SEEN_KEY = 'isSeen';
 
   declare global {
@@ -31,39 +48,50 @@
     }
   }
 
+  const hasSeen = () => {
+    try {
+      return localStorage.getItem(SEEN_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  };
+
   if (!window.__loaderReady) {
     window.__loaderReady = true;
 
     // When the current loader appeared: from navigation start on a full page
     // load, or when this script first runs after a client-side navigation.
     let shownAt = document.readyState === 'complete' ? performance.now() : 0;
+
     document.addEventListener('astro:after-swap', () => {
       shownAt = performance.now();
+      // Before the swapped page paints, so returning visitors never see it.
+      if (hasSeen()) document.getElementById('loader')?.remove();
     });
 
     // Fires on the first load (after window `load`) and after each navigation.
     document.addEventListener('astro:page-load', () => {
       const loader = document.getElementById('loader');
       if (!loader) return;
-
-      if (localStorage.getItem(SEEN_KEY) === 'true') {
+      if (hasSeen()) {
         loader.remove();
         return;
       }
 
       window.scrollTo({ top: 0 });
-      document.body.style.overflow = 'hidden';
-      loader.querySelector('img')?.classList.replace('opacity-0', 'opacity-100');
+      document.documentElement.style.overflow = 'hidden';
 
       let closed = false;
       const close = () => {
         if (closed) return;
         closed = true;
-        loader.classList.add('opacity-0');
+        loader.classList.add('is-done');
         setTimeout(() => {
           loader.remove();
-          document.body.style.overflow = '';
-          localStorage.setItem(SEEN_KEY, 'true');
+          document.documentElement.style.overflow = '';
+          try {
+            localStorage.setItem(SEEN_KEY, 'true');
+          } catch {}
         }, FADE_OUT_MS);
       };
 
@@ -73,3 +101,87 @@
     });
   }
 </script>
+
+<style>
+  #loader {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    background: hsl(var(--background));
+    transition: opacity 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  #loader.is-done {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .loader-logo {
+    width: min(70vw, 420px);
+    height: auto;
+    color: #fff;
+    overflow: visible;
+    animation: loader-breathe 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  #loader.is-done .loader-logo {
+    transform: scale(1.04);
+    transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .loader-outline path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation:
+      loader-draw 1.6s cubic-bezier(0.65, 0, 0.35, 1) forwards,
+      loader-fade-out 0.5s ease 1.5s forwards;
+  }
+
+  .loader-fill {
+    fill: currentColor;
+    opacity: 0;
+    animation: loader-fade-in 0.6s ease 1.3s forwards;
+  }
+
+  @keyframes loader-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes loader-fade-in {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes loader-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes loader-breathe {
+    from {
+      transform: scale(0.96);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .loader-logo,
+    .loader-outline path,
+    .loader-fill {
+      animation-duration: 0.01s;
+      animation-delay: 0s;
+    }
+  }
+</style>
