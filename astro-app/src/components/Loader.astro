@@ -1,4 +1,7 @@
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-background transition-opacity duration-500">
+<div
+  id="loader"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-background transition-opacity duration-500"
+>
   <img
     src="/logo.svg"
     alt="Logo"
@@ -9,38 +12,46 @@
 </div>
 
 <script>
-  const hasSeenLoader = localStorage.getItem('isSeen') === 'true';
-  const loader = document.querySelector('div.fixed.inset-0');
+  /** Shortest time the loader stays on screen, in ms. */
+  const MIN_VISIBLE_MS = 1500;
+  /** Matches the `duration-500` fade on the loader. */
+  const FADE_OUT_MS = 500;
+  const SEEN_KEY = 'isSeen';
 
-  if (hasSeenLoader && loader) {
+  const loader = document.getElementById('loader');
+
+  if (loader && localStorage.getItem(SEEN_KEY) === 'true') {
     loader.remove();
-  } else {
+  } else if (loader) {
     const startTime = Date.now();
-    const img = loader?.querySelector('img');
     window.scrollTo({ top: 0 });
-
     document.body.style.overflow = 'hidden';
+    loader.querySelector('img')?.classList.replace('opacity-0', 'opacity-100');
 
-    if (img) img.classList.replace('opacity-0', 'opacity-100');
-
-    const cleanup = () => {
-      if (loader) {
-        loader.classList.add('opacity-0');
-        setTimeout(() => {
-          loader.remove();
-          document.body.style.overflow = '';
-          localStorage.setItem('isSeen', 'true');
-        }, 500);
-      }
+    let closed = false;
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      loader.classList.add('opacity-0');
+      setTimeout(() => {
+        loader.remove();
+        document.body.style.overflow = '';
+        localStorage.setItem(SEEN_KEY, 'true');
+      }, FADE_OUT_MS);
     };
 
-    window.addEventListener('load', () => {
-      const elapsedTime = Date.now() - startTime;
-      const remainingTime = Math.max(1500 - elapsedTime, 0);
-      setTimeout(cleanup, remainingTime);
-    });
+    const closeAfterMinimum = () =>
+      setTimeout(close, Math.max(MIN_VISIBLE_MS - (Date.now() - startTime), 0));
 
-    // Cleanup on page leave
-    document.addEventListener('astro:before-preparation', cleanup, { once: true });
+    // After a client-side navigation (e.g. the logo link from an inner page)
+    // the window `load` event has already fired and will not fire again.
+    if (document.readyState === 'complete') {
+      closeAfterMinimum();
+    } else {
+      window.addEventListener('load', closeAfterMinimum, { once: true });
+    }
+
+    // Leaving the page before it finishes: don't keep the overlay around.
+    document.addEventListener('astro:before-preparation', close, { once: true });
   }
 </script>
