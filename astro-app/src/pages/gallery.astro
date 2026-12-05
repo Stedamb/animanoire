@@ -26,15 +26,3 @@ const images = artists.flatMap((artist) =>
     <GalleryGrid client:load images={images} />
   </section>
 </Layout>
-
-<script>
-  import { setupAnimations } from '@/utils/animations';
-
-  // Setup animations on initial load
-  setupAnimations(document.body);
-
-  // Re-run animations on client-side navigation
-  document.addEventListener('astro:page-load', () => {
-    setupAnimations(document.body);
-  });
-</script>

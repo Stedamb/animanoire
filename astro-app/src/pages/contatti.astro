@@ -98,15 +98,3 @@ const mapUrl = `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2862.98576
     </div>
   </section>
 </Layout>
-
-<script>
-  import { setupAnimations } from '@/utils/animations';
-
-  // Setup animations on initial load
-  setupAnimations(document.body);
-
-  // Re-run animations on client-side navigation
-  document.addEventListener('astro:page-load', () => {
-    setupAnimations(document.body);
-  });
-</script>

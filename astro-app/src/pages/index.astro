@@ -39,15 +39,3 @@ import Loader from '@/components/Loader.astro';
   <Reviews />
   <Gallery />
 </Layout>
-
-<script>
-  import { setupAnimations } from '@/utils/animations';
-
-  // Setup animations on initial load
-  setupAnimations(document.body);
-
-  // Re-run animations on client-side navigation
-  document.addEventListener('astro:page-load', () => {
-    setupAnimations(document.body);
-  });
-</script>

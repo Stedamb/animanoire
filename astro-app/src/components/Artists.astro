@@ -30,9 +30,3 @@ const artists = await getAllArtists();
     <ArtistsCarousel artists={artists} client:load />
   </div>
 </section>
-
-<script>
-  import { setupAnimations } from '@/utils/animations';
-
-  setupAnimations(document.getElementById('artists')! as HTMLElement);
-</script>
