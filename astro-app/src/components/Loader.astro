@@ -110,6 +110,15 @@ const contours = d
 
 <style>
   #loader {
+    /* Loader timeline. The fill starts a short gap after the outline is drawn,
+       and the outline fades out over the fill. */
+    --draw-duration: 1.6s;
+    --fill-gap: 0.12s;
+    --fill-duration: 0.6s;
+    --fill-start: calc(var(--draw-duration) + var(--fill-gap));
+    --outline-fade-start: calc(var(--fill-start) + 0.2s);
+    --outline-fade-duration: 0.5s;
+
     position: fixed;
     inset: 0;
     z-index: 100;
@@ -145,14 +154,14 @@ const contours = d
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
     animation:
-      loader-draw 1.6s cubic-bezier(0.65, 0, 0.35, 1) forwards,
-      loader-fade-out 0.5s ease 1.5s forwards;
+      loader-draw var(--draw-duration) cubic-bezier(0.65, 0, 0.35, 1) forwards,
+      loader-fade-out var(--outline-fade-duration) ease var(--outline-fade-start) forwards;
   }
 
   .loader-fill {
     fill: currentColor;
     opacity: 0;
-    animation: loader-fade-in 0.6s ease 1.3s forwards;
+    animation: loader-fade-in var(--fill-duration) ease var(--fill-start) forwards;
   }
 
   @keyframes loader-draw {
