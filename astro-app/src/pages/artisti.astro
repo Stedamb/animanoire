@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import { Card, CardContent } from '@/components/ui/card';
 import { urlFor } from '@/utils/image';
 
-import { getAllArtists, type Artist } from '@/utils/sanity';
+import { getAllArtists, type Artist, fullName } from '@/utils/sanity';
 
 const artists = (await getAllArtists()) as Artist[];
 ---
@@ -50,7 +50,7 @@ const artists = (await getAllArtists()) as Artist[];
                       {artist.ruolo || ''}
                     </div>
                     <h3 class="font-semibold text-foreground">
-                      {artist.name} {artist.surname}
+                      {fullName(artist)}
                     </h3>
                   </div>
                 </div>

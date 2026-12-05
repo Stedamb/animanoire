@@ -1,5 +1,3 @@
-'use client';
-
 import { ReactGoogleReviews, type ReactGoogleReview } from 'react-google-reviews';
 import "react-google-reviews/dist/index.css";
 import { 
@@ -9,7 +7,6 @@ import {
   CarouselNext, 
   CarouselPrevious 
 } from "@/components/ui/carousel";
-import { Button } from "@/components/ui/button";
 
 export default function ReviewsCarousel() {
   const featurableWidgetId = "e45ca299-cfed-4e01-94bd-45ba952e7ffe";
@@ -48,7 +45,7 @@ export default function ReviewsCarousel() {
               <CarouselContent>
                 {reviews.map((review) => (
                   <CarouselItem key={review.reviewId} className="basis-3/4 md:basis-1/2 lg:basis-1/3">
-                    <div className="bg-white/5 backdrop-blur-sm rounded-lg p-6 shadow-lg h-full">
+                    <div className="bg-white/5 backdrop-blur-xs rounded-lg p-6 shadow-lg h-full">
                       <div className="flex items-center gap-4 mb-4">
                         <div>
                           <h3 className="text-xl font-semibold text-white">

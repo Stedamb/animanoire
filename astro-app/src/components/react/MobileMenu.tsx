@@ -1,73 +1,67 @@
 import { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, type Variants } from 'motion/react';
 import routes from '../../routes/routes';
+
+const menuVariants: Variants = {
+  closed: {
+    opacity: 0,
+    scale: 0.95,
+    transition: {
+      staggerChildren: 0.05,
+      staggerDirection: -1,
+    },
+  },
+  open: {
+    opacity: 1,
+    scale: 1,
+    transition: {
+      type: "spring",
+      stiffness: 300,
+      damping: 30,
+      staggerChildren: 0.1,
+      delayChildren: 0.2,
+    },
+  },
+};
+
+const itemVariants: Variants = {
+  closed: {
+    opacity: 0,
+    y: 20,
+    rotate: -5,
+  },
+  open: {
+    opacity: 1,
+    y: 0,
+    rotate: 0,
+    transition: {
+      type: "spring",
+      stiffness: 300,
+      damping: 30,
+    },
+  },
+};
 
 const MobileMenu = () => {
   const [isOpen, setIsOpen] = useState(false);
 
-  const toggleMenu = () => {
-    setIsOpen(!isOpen);
-    // Toggle body scroll
-    if (!isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-  };
+  const toggleMenu = () => setIsOpen(open => !open);
 
-  // Cleanup on unmount
+  // Lock page scroll while the menu is open; release it on close and unmount.
   useEffect(() => {
+    if (!isOpen) return;
+    document.body.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
     };
-  }, []);
-
-  const menuVariants = {
-    closed: {
-      opacity: 0,
-      scale: 0.95,
-      transition: {
-        staggerChildren: 0.05,
-        staggerDirection: -1,
-      },
-    },
-    open: {
-      opacity: 1,
-      scale: 1,
-      transition: {
-        type: "spring",
-        stiffness: 300,
-        damping: 30,
-        staggerChildren: 0.1,
-        delayChildren: 0.2,
-      },
-    },
-  };
-
-  const itemVariants = {
-    closed: {
-      opacity: 0,
-      y: 20,
-      rotate: -5,
-    },
-    open: {
-      opacity: 1,
-      y: 0,
-      rotate: 0,
-      transition: {
-        type: "spring",
-        stiffness: 300,
-        damping: 30,
-      },
-    },
-  };
+  }, [isOpen]);
 
   return (
     <div className="lg:hidden">
       <motion.button
         onClick={toggleMenu}
-        className="p-4 text-foreground hover:text-muted-foreground focus:outline-none relative z-50"
+        className="p-4 text-foreground hover:text-muted-foreground focus:outline-hidden relative z-50"
         aria-label="Toggle Menu"
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
@@ -99,8 +93,8 @@ const MobileMenu = () => {
                 {routes.map((item) => (
                   item.path === '/' && window.location.pathname === '/' ? (
                     <motion.div
-                    onClick={toggleMenu}
                       key={item.label}
+                      onClick={toggleMenu}
                       variants={itemVariants}
                       className="font-regular font-title text-5xl text-foreground hover:text-primary transition-colors relative group"
                       whileHover={{ scale: 1.1 }}
@@ -120,10 +114,7 @@ const MobileMenu = () => {
                       className="font-regular font-title text-5xl text-foreground hover:text-primary transition-colors relative group"
                       whileHover={{ scale: 1.1 }}
                       whileTap={{ scale: 0.95 }}
-                      onClick={() => {
-                        setIsOpen(false);
-                        document.body.style.overflow = 'unset';
-                      }}
+                      onClick={() => setIsOpen(false)}
                     >
                       {item.label}
                       <motion.span

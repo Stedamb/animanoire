@@ -6,7 +6,7 @@ import {
   CarouselPrevious,
 } from '@/components/ui/carousel';
 import { urlFor } from '@/utils/image';
-import type { Artist } from '@/utils/sanity';
+import { fullName, type Artist } from '@/utils/sanity';
 
 interface ArtistsCarouselProps {
   artists: Artist[];
@@ -17,7 +17,7 @@ export default function ArtistsCarousel({ artists }: ArtistsCarouselProps) {
     <Carousel className="mx-4 w-[calc(100%-2rem)]">
       <CarouselContent className="ml-8 xl:-mr-24">
         {artists.map((artist) => (
-          <CarouselItem key={`${artist.name}-${artist.surname}`} className="-ml-8 basis-full md:basis-1/2 xl:basis-1/3">
+          <CarouselItem key={artist._id} className="-ml-8 basis-full md:basis-1/2 xl:basis-1/3">
             <a
               className="block aspect-square min-h-[300px] rounded-full"
               href={`/artista/${artist.slug}`}
@@ -26,7 +26,7 @@ export default function ArtistsCarousel({ artists }: ArtistsCarouselProps) {
                 <img
                   className="size-full overflow-hidden rounded-full object-cover"
                   src={urlFor(artist.mainImage).width(500).height(300).url()}
-                  alt={`${artist.name} ${artist.surname}`}
+                  alt={fullName(artist)}
                 />
               )}
             </a>

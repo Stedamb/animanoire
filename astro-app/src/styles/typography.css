@@ -52,9 +52,6 @@ a.overlink {
     text-decoration: underline;
   }
 
-  a:hover {
-    color: (--var-accent);
-  }
 
   ol,
   ul {

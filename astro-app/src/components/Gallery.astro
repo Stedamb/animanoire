@@ -1,13 +1,13 @@
 ---
 import GallerySlider from '@/components/react/GallerySlider';
 import { Button } from '@/components/ui/button';
-import { getLimitedGalleryImages } from '@/utils/sanity';
+import { getLimitedGalleryImages, fullName } from '@/utils/sanity';
 
 const artists = await getLimitedGalleryImages();
 const galleryImages = artists.flatMap(artist => 
   (artist.galleryImages || []).map(img => ({
     ...img,
-    artistName: `${artist.name} ${artist.surname}`
+    artistName: fullName(artist)
   }))
 );
 

@@ -3,7 +3,7 @@ import type { InferGetStaticParamsType } from 'astro';
 import { PortableText } from 'astro-portabletext';
 import Layout from '../../layouts/Layout.astro';
 import { urlFor } from '../../utils/image';
-import { getArtistBySlug, getAllArtists, type GalleryImage } from '../../utils/sanity';
+import { getArtistBySlug, getAllArtists, type GalleryImage, fullName } from '../../utils/sanity';
 import { GalleryGrid } from '../../components/react/GalleryGrid';
 
 export async function getStaticPaths() {
@@ -19,7 +19,7 @@ const { slug } = Astro.params as Params;
 const artist = await getArtistBySlug(slug);
 ---
 
-<Layout title={`${artist.name} ${artist.surname} - Artist`}>
+<Layout title={`${fullName(artist)} - Artist`}>
   <div class="relative">
     <section class="relative h-[50vh] min-h-[400px] w-full overflow-hidden bg-black">
       {
@@ -28,7 +28,7 @@ const artist = await getArtistBySlug(slug);
             <img
               class="mx-auto h-full w-full max-w-4xl object-cover"
               src={urlFor(artist.mainImage).width(1920).height(1080).url()}
-              alt={`${artist.name} ${artist.surname}`}
+              alt={fullName(artist)}
             />
             <div class="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
           </Fragment>
@@ -45,14 +45,13 @@ const artist = await getArtistBySlug(slug);
                   <img
                     class="h-full w-full object-cover"
                     src={urlFor(artist.mainImage).width(400).height(400).url()}
-                    alt={`${artist.name} ${artist.surname}`}
+                    alt={fullName(artist)}
                   />
                 </div>
               )
             } -->
             <div class="text-4xl font-bold md:text-5xl lg:text-6xl">
-              {artist.name}
-              {artist.surname}
+              {fullName(artist)}
               {
                 artist.ruolo && (
                   <span class="text-3xl lg:text-4xl font-light text-muted-foreground">{artist.ruolo}</span>
@@ -111,8 +110,8 @@ const artist = await getArtistBySlug(slug);
                     url: urlFor(image.asset).url()
                   },
                   artist: { _id: artist._id, name: artist.name, surname: artist.surname },
-                  alt: image.alt || `${artist.name} ${artist.surname} artwork`,
-                  artistName: `${artist.name} ${artist.surname}`
+                  alt: image.alt || `${fullName(artist)} artwork`,
+                  artistName: fullName(artist)
                 }))}
             />
           </div>

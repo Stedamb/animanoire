@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView } from 'motion/react';
 import { Lightbox } from '../ui/lightbox';
 import type { GalleryImage } from '@/utils/sanity';
 import { urlFor } from '@/utils/image';
@@ -13,7 +13,7 @@ const ImageItem = ({ image, index, onImageClick }: {
   index: number;
   onImageClick: () => void;
 }) => {
-  const ref = useRef(null);
+  const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "100px 0px" });
   const imageUrl = urlFor(image.asset).url();
   if (!imageUrl) return null;
@@ -25,9 +25,11 @@ const ImageItem = ({ image, index, onImageClick }: {
       animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
       transition={{ duration: 0.5, delay: 0.4 + index%4 * 0.2 }}
     >
-      <div 
-        className="group relative h-fit cursor-zoom-in break-inside-avoid overflow-hidden bg-muted"
+      <button
+        type="button"
+        className="group relative block h-fit w-full cursor-zoom-in break-inside-avoid overflow-hidden bg-muted"
         onClick={onImageClick}
+        aria-label={image.alt || image.artistName || 'Apri immagine'}
       >
         <img
           src={imageUrl}
@@ -40,7 +42,7 @@ const ImageItem = ({ image, index, onImageClick }: {
             <p className="text-white text-sm">{image.artistName}</p>
           )}
         </div>
-      </div>
+      </button>
     </motion.div>
   );
 };

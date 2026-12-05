@@ -1,8 +1,6 @@
-'use client';
-
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 
 interface LightboxProps {
   images: {
@@ -104,7 +102,7 @@ export function Lightbox({ images, currentIndex, onClose, onIndexChange }: Light
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 20, opacity: 0 }}
               transition={{ delay: 0.1 }}
-              className="absolute bottom-0 left-0 right-0 bg-black/50 p-4 text-white backdrop-blur-sm"
+              className="absolute bottom-0 left-0 right-0 bg-black/50 p-4 text-white backdrop-blur-xs"
             >
               {images[currentIndex].title && (
                 <h3 className="text-lg font-semibold">{images[currentIndex].title}</h3>
@@ -118,22 +116,4 @@ export function Lightbox({ images, currentIndex, onClose, onIndexChange }: Light
       </motion.div>
     </AnimatePresence>
   );
-}
-
-export function useLightbox() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [currentIndex, setCurrentIndex] = useState(0);
-
-  const openLightbox = (index: number) => {
-    setCurrentIndex(index);
-    setIsOpen(true);
-  };
-
-  return {
-    isOpen,
-    currentIndex,
-    openLightbox,
-    setIsOpen,
-    setCurrentIndex,
-  };
 }

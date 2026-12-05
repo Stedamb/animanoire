@@ -1,5 +1,3 @@
-'use client';
-
 import {
   Carousel,
   CarouselContent,
@@ -43,7 +41,7 @@ export default function GallerySlider({ images }: GallerySliderProps) {
 
           return (
             <CarouselItem key={image._key} className="md:basis-1/2 lg:basis-1/3">
-              <div className="relative aspect-square overflow-hidden rounded-lg">
+              <div className="group relative aspect-square overflow-hidden rounded-lg">
                 <img
                   src={imageUrl}
                   alt={image.alt || ''}
