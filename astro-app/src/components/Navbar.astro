@@ -48,11 +48,16 @@ const isHomePage = currentPath === '/';
 </div>
 
 <script>
-  const navbar = document.getElementById('navbar');
-  const logo = navbar?.querySelector('img');
+  // Runs once per session (Astro's ClientRouter does not re-run it), so look
+  // the navbar up on every scroll: each navigation renders a new one.
   let lastScroll = window.scrollY;
+  document.addEventListener('astro:after-swap', () => {
+    lastScroll = window.scrollY;
+  });
 
   const handleScroll = () => {
+    const navbar = document.getElementById('navbar');
+    const logo = navbar?.querySelector('img');
     const currentScroll = window.scrollY;
 
     if (currentScroll > window.innerHeight * 0.8) {
@@ -100,5 +105,5 @@ const isHomePage = currentPath === '/';
     lastScroll = currentScroll;
   };
 
-  window.addEventListener('scroll', handleScroll);
+  window.addEventListener('scroll', handleScroll, { passive: true });
 </script>

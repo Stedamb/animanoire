@@ -1,4 +1,7 @@
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-background transition-opacity duration-500">
+<div
+  id="loader"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-background transition-opacity duration-500"
+>
   <img
     src="/logo.svg"
     alt="Logo"
@@ -9,38 +12,64 @@
 </div>
 
 <script>
-  const hasSeenLoader = localStorage.getItem('isSeen') === 'true';
-  const loader = document.querySelector('div.fixed.inset-0');
+  /*
+   * Astro's ClientRouter runs a script only once per session, even when a later
+   * page contains it again. So this registers listeners once and handles the
+   * loader of whichever page was just loaded, including after the logo link
+   * brings you back to the home page.
+   */
 
-  if (hasSeenLoader && loader) {
-    loader.remove();
-  } else {
-    const startTime = Date.now();
-    const img = loader?.querySelector('img');
-    window.scrollTo({ top: 0 });
+  /** Shortest time the loader stays on screen, in ms. */
+  const MIN_VISIBLE_MS = 1500;
+  /** Matches the `duration-500` fade on the loader. */
+  const FADE_OUT_MS = 500;
+  const SEEN_KEY = 'isSeen';
 
-    document.body.style.overflow = 'hidden';
+  declare global {
+    interface Window {
+      __loaderReady?: boolean;
+    }
+  }
 
-    if (img) img.classList.replace('opacity-0', 'opacity-100');
+  if (!window.__loaderReady) {
+    window.__loaderReady = true;
 
-    const cleanup = () => {
-      if (loader) {
+    // When the current loader appeared: from navigation start on a full page
+    // load, or when this script first runs after a client-side navigation.
+    let shownAt = document.readyState === 'complete' ? performance.now() : 0;
+    document.addEventListener('astro:after-swap', () => {
+      shownAt = performance.now();
+    });
+
+    // Fires on the first load (after window `load`) and after each navigation.
+    document.addEventListener('astro:page-load', () => {
+      const loader = document.getElementById('loader');
+      if (!loader) return;
+
+      if (localStorage.getItem(SEEN_KEY) === 'true') {
+        loader.remove();
+        return;
+      }
+
+      window.scrollTo({ top: 0 });
+      document.body.style.overflow = 'hidden';
+      loader.querySelector('img')?.classList.replace('opacity-0', 'opacity-100');
+
+      let closed = false;
+      const close = () => {
+        if (closed) return;
+        closed = true;
         loader.classList.add('opacity-0');
         setTimeout(() => {
           loader.remove();
           document.body.style.overflow = '';
-          localStorage.setItem('isSeen', 'true');
-        }, 500);
-      }
-    };
+          localStorage.setItem(SEEN_KEY, 'true');
+        }, FADE_OUT_MS);
+      };
 
-    window.addEventListener('load', () => {
-      const elapsedTime = Date.now() - startTime;
-      const remainingTime = Math.max(1500 - elapsedTime, 0);
-      setTimeout(cleanup, remainingTime);
+      setTimeout(close, Math.max(MIN_VISIBLE_MS - (performance.now() - shownAt), 0));
+      // Leaving the page before it finishes: don't keep the overlay around.
+      document.addEventListener('astro:before-preparation', close, { once: true });
     });
-
-    // Cleanup on page leave
-    document.addEventListener('astro:before-preparation', cleanup, { once: true });
   }
 </script>
