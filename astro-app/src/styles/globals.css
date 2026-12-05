@@ -1,13 +1,17 @@
-@import url(./components/cursor.css);
-@import url(./components/loader.css);
-
-@import url(./index.css);
-@import url(./container.css);
-@import url(./multimedia.css);
-@import url(./section.css);
-@import url(./typography.css);
-
 @import 'tailwindcss';
+
+/*
+ * Site styles go in the base layer, after Tailwind's preflight. Unlayered CSS
+ * would beat every Tailwind layer (utilities and the theme rules below included).
+ */
+@import './fonts.css';
+@import './components/cursor.css' layer(base);
+@import './components/loader.css' layer(base);
+@import './index.css' layer(base);
+@import './container.css' layer(base);
+@import './multimedia.css' layer(base);
+@import './section.css' layer(base);
+@import './typography.css' layer(base);
 
 /* Theme tokens are HSL triples (shadcn convention); expose them as Tailwind colors. */
 @theme inline {
