@@ -1,5 +1,4 @@
 import { sanityClient } from 'sanity:client';
-import { urlFor } from '@/utils/image';
 import type { PortableTextBlock } from '@portabletext/types';
 import type { ImageAsset } from '@sanity/types';
 
@@ -73,12 +72,14 @@ export interface Merch {
 
 export interface SearchResults {
   artists: Pick<Artist, '_id' | 'name' | 'surname' | 'slug' | 'mainImage'>[];
-  artworks: (Pick<Artwork, '_id' | 'title' | 'slug' | 'image'> & { artist?: Pick<Artist, 'name' | 'surname'> })[];
+  artworks: (Pick<Artwork, '_id' | 'title' | 'slug' | 'image'> & {
+    artist?: Pick<Artist, 'name' | 'surname'>;
+  })[];
   techniques: Pick<Technique, '_id' | 'name' | 'slug' | 'description'>[];
 }
 
 export interface GalleryImage {
-  artist: any;
+  artist?: Pick<Artist, '_id' | 'name' | 'surname'>;
   _key: string;
   asset: {
     _id: string;
@@ -93,6 +94,10 @@ export interface ArtistWithGallery {
   name: string;
   surname: string;
   galleryImages: GalleryImage[];
+}
+
+export function fullName(artist: Pick<Artist, 'name' | 'surname'>): string {
+  return `${artist.name} ${artist.surname}`;
 }
 
 // Artists queries

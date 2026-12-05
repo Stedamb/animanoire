@@ -1,71 +1,75 @@
-import { animate, inView } from "motion";
+/**
+ * Scroll reveal for elements marked with `data-animation` (and an optional
+ * `data-delay` in seconds). When an element enters the viewport it fades in.
+ *
+ * This is a plain CSS transition. The previous Motion version only ever
+ * animated opacity (the `y`/`scale` targets matched the starting values), and
+ * its result depended on the animation library finishing cleanly; here the
+ * element always ends up visible.
+ */
 
-const defaultTiming = {
-  duration: 0.7,
-  easing: [0.17, 0.67, 0.83, 0.67],
-};
+/** Fade duration in seconds. */
+const DURATION_S = 0.7;
+/** `fadeInScale` elements fade a little slower. */
+const DURATION_SCALE_S = 0.8;
+/** Motion's `easeOut`, which the previous animations ended up using. */
+const EASING = 'cubic-bezier(0, 0, 0.58, 1)';
 
-const animations = {
-  fadeInLeft: {
-    animate: {
-      initial: { opacity: 0, x: -20 },
-      animate: { opacity: 1, x: 0 }
-    },
-    timing: defaultTiming,
-  },
-  fadeInUp: {
-    animate: {
-      initial: { opacity: 0, y: -20 },
-      animate: { opacity: 1, y: 0 }
-    },
-    timing: defaultTiming,
-  },
-  fadeInDown: {
-    animate: {
-      initial: { opacity: 0, y: 20 },
-      animate: { opacity: 1, y: 0 }
-    },
-    timing: defaultTiming,
-  },
-  fadeInScale: {
-    animate: {
-      initial: { opacity: 0, scale: 0.95 },
-      animate: { opacity: 1, scale: 1 }
-    },
-    timing: { ...defaultTiming, duration: 0.8 },
-  },
-  fadeIn: {
-    animate: {
-      initial: { opacity: 0 },
-      animate: { opacity: 1 }
-    },
-    timing: defaultTiming,
-  },
-} as const;
+let observer: IntersectionObserver | undefined;
 
-type AnimationType = keyof typeof animations;
+function show(element: HTMLElement) {
+  element.classList.remove('opacity-0');
+  element.style.opacity = '';
+}
 
-const animateElement = (element: HTMLElement) => {
-  const animationType = element.dataset.animation as AnimationType;
+function fadeIn(element: HTMLElement) {
+  const duration = element.dataset.animation === 'fadeInScale' ? DURATION_SCALE_S : DURATION_S;
   const delay = Number(element.dataset.delay ?? 0);
 
-  if (!animationType || !animations[animationType]) return;
-
-  const { animate: target } = animations[animationType].animate;
-  
+  // Commit the hidden start state, then transition to the stylesheet's opacity.
   element.style.opacity = '0';
-  animate(
-    element,
-    target,
-    { ...animations[animationType].timing, delay }
-  );
-};
-
-export const setupAnimations = (container: HTMLElement) => {
-  const elements = container.querySelectorAll('[data-animation]');
-  elements.forEach(el => {
-    inView(el as HTMLElement, () => {
-      animateElement(el as HTMLElement);
-    });
+  element.classList.remove('opacity-0');
+  element.getBoundingClientRect();
+  element.style.transition = `opacity ${duration}s ${EASING} ${delay}s`;
+  element.style.opacity = '';
+  element.addEventListener('transitionend', () => (element.style.transition = ''), {
+    once: true,
   });
-};
+}
+
+declare global {
+  interface Window {
+    __scrollRevealReady?: boolean;
+  }
+}
+
+/** Watches every `[data-animation]` element on the current page. */
+function setupAnimations() {
+  observer?.disconnect();
+  const elements = document.querySelectorAll<HTMLElement>('[data-animation]');
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    elements.forEach(show);
+    return;
+  }
+
+  observer = new IntersectionObserver((entries, self) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      self.unobserve(entry.target);
+      fadeIn(entry.target as HTMLElement);
+    }
+  });
+  elements.forEach((element) => observer!.observe(element));
+}
+
+/**
+ * Runs the reveal on every page. `astro:page-load` fires on the first load and
+ * after each client-side navigation. Astro may re-run the calling inline
+ * script on navigation, so the listener is registered only once.
+ */
+export function initAnimations() {
+  if (window.__scrollRevealReady) return;
+  window.__scrollRevealReady = true;
+  document.addEventListener('astro:page-load', setupAnimations);
+}

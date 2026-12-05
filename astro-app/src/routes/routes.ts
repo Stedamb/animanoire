@@ -1,4 +1,8 @@
-import type { Route } from '@/env';
+export interface Route {
+  path: string;
+  label: string;
+  icon?: string;
+}
 
 export const routes: Route[] = [
   {

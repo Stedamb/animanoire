@@ -1,5 +1,3 @@
-@import url(./fonts.css);
-
 body {
   font-family: 'FreeSans', sans-serif;
   font-weight: 400;
@@ -52,9 +50,6 @@ a.overlink {
     text-decoration: underline;
   }
 
-  a:hover {
-    color: (--var-accent);
-  }
 
   ol,
   ul {

@@ -1,15 +1,46 @@
-@import url(./components/cursor.css);
-@import url(./components/loader.css);
+@import 'tailwindcss';
 
-@import url(./index.css);
-@import url(./container.css);
-@import url(./multimedia.css);
-@import url(./section.css);
-@import url(./typography.css);
+/*
+ * Site styles go in the base layer, after Tailwind's preflight. Unlayered CSS
+ * would beat every Tailwind layer (utilities and the theme rules below included).
+ */
+@import './fonts.css';
+@import './components/cursor.css' layer(base);
+@import './components/loader.css' layer(base);
+@import './index.css' layer(base);
+@import './container.css' layer(base);
+@import './multimedia.css' layer(base);
+@import './section.css' layer(base);
+@import './typography.css' layer(base);
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Theme tokens are HSL triples (shadcn convention); expose them as Tailwind colors. */
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
@@ -33,11 +64,6 @@
     --radius: 0.5rem;
     --input: 0 0% 14.9%;
     --ring: 0 0% 83.1%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
   }
 }
 @layer base {

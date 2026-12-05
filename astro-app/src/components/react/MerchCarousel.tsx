@@ -1,5 +1,3 @@
-'use client';
-
 import {
   Carousel,
   CarouselContent,
@@ -47,7 +45,7 @@ export default function MerchCarousel({ items }: MerchCarouselProps) {
                 <img
                   src={item.image}
                   alt={item.title}
-                  className="w-full aspect-[3/4] object-cover rounded-t-lg"
+                  className="aspect-[3/4] w-full rounded-t-lg object-cover"
                 />
                 <CardTitle className="!mt-8 px-6">{item.title}</CardTitle>
                 <CardDescription className="px-6">{item.description}</CardDescription>

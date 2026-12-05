@@ -1,5 +1,3 @@
-'use client';
-
 import {
   Carousel,
   CarouselContent,
@@ -17,11 +15,9 @@ interface GallerySliderProps {
 }
 
 export default function GallerySlider({ images }: GallerySliderProps) {
-  const plugin = useRef(
-    Autoplay({ delay: 4000, stopOnInteraction: true })
-  );
+  const plugin = useRef(Autoplay({ delay: 4000, stopOnInteraction: true }));
 
-  const validImages = images.filter(img => img && img.asset && img._key);
+  const validImages = images.filter((img) => img && img.asset && img._key);
 
   if (validImages.length === 0) {
     return null;
@@ -43,16 +39,10 @@ export default function GallerySlider({ images }: GallerySliderProps) {
 
           return (
             <CarouselItem key={image._key} className="md:basis-1/2 lg:basis-1/3">
-              <div className="relative aspect-square overflow-hidden rounded-lg">
-                <img
-                  src={imageUrl}
-                  alt={image.alt || ''}
-                  className="h-full w-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex flex-col justify-end p-4">
-                  {image.artistName && (
-                    <p className="text-white text-sm">{image.artistName}</p>
-                  )}
+              <div className="group relative aspect-square overflow-hidden rounded-lg">
+                <img src={imageUrl} alt={image.alt || ''} className="h-full w-full object-cover" />
+                <div className="from-background/80 absolute inset-0 flex flex-col justify-end bg-gradient-to-t to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                  {image.artistName && <p className="text-sm text-white">{image.artistName}</p>}
                 </div>
               </div>
             </CarouselItem>
