@@ -4,13 +4,12 @@ import { GalleryGrid } from '@/components/react/GalleryGrid';
 import { getAllGalleryImages, fullName } from '@/utils/sanity';
 
 const artists = await getAllGalleryImages();
-const images = artists.flatMap(artist => 
-  (artist.galleryImages || []).map(img => ({
+const images = artists.flatMap((artist) =>
+  (artist.galleryImages || []).map((img) => ({
     ...img,
-    artistName: fullName(artist)
+    artistName: fullName(artist),
   }))
 );
-
 ---
 
 <Layout title="Gallery | Anima Noire Tattoo Atelier">
@@ -18,10 +17,7 @@ const images = artists.flatMap(artist =>
     id="gallery-header"
     class="mx-auto flex max-w-4xl flex-col items-center px-4 pb-20 pt-40 text-center"
   >
-    <h2
-      class="font-title text-balance text-5xl opacity-0"
-      data-animation="fadeInUp"
-    >
+    <h2 class="font-title text-balance text-5xl opacity-0" data-animation="fadeInUp">
       Gallery
     </h2>
   </section>
@@ -32,8 +28,8 @@ const images = artists.flatMap(artist =>
 </Layout>
 
 <script>
-  import { setupAnimations } from "@/utils/animations";
-  
+  import { setupAnimations } from '@/utils/animations';
+
   // Setup animations on initial load
   setupAnimations(document.body);
 

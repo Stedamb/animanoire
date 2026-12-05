@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
 import Autoplay from 'embla-carousel-autoplay';
 import Fade from 'embla-carousel-fade';
-import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/components/ui/carousel';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  type CarouselApi,
+} from '@/components/ui/carousel';
 import { cn } from '@/lib/utils';
 
 const AUTOPLAY_DELAY_MS = 6000;
@@ -26,9 +31,9 @@ export default function HeaderCarousel() {
   const [imagesLoaded, setImagesLoaded] = useState(false);
 
   useEffect(() => {
-    Promise.all(images.map(image => preload(image.url)))
+    Promise.all(images.map((image) => preload(image.url)))
       .then(() => setImagesLoaded(true))
-      .catch(error => console.error('Error loading carousel images:', error));
+      .catch((error) => console.error('Error loading carousel images:', error));
   }, []);
 
   useEffect(() => {
@@ -50,7 +55,7 @@ export default function HeaderCarousel() {
           className="h-full"
         >
           <CarouselContent className="h-full">
-            {images.map(image => (
+            {images.map((image) => (
               <CarouselItem key={image.url}>
                 <img src={image.url} alt={image.alt} className="h-full w-full object-cover" />
               </CarouselItem>

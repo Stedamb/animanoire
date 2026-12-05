@@ -25,7 +25,7 @@ export const allArtistsQuery = `*[_type == "artist"] | order(
     "slug": slug.current
   },
   body
-}`
+}`;
 
 // Get a single artist by slug with all details
 export const artistBySlugQuery = `*[_type == "artist" && slug.current == $slug][0] {
@@ -70,7 +70,7 @@ export const artistBySlugQuery = `*[_type == "artist" && slug.current == $slug][
     },
     description
   }
-}`
+}`;
 
 // Get all artworks with their artist and technique
 export const allArtworksQuery = `*[_type == "artwork"] {
@@ -97,7 +97,7 @@ export const allArtworksQuery = `*[_type == "artwork"] {
     "slug": slug.current
   },
   description
-}`
+}`;
 
 // Get a single artwork by slug
 export const artworkBySlugQuery = `*[_type == "artwork" && slug.current == $slug][0] {
@@ -132,7 +132,7 @@ export const artworkBySlugQuery = `*[_type == "artwork" && slug.current == $slug
     description
   },
   description
-}`
+}`;
 
 // Get all merch items
 export const allMerchQuery = `*[_type == "merchandise"] {
@@ -149,7 +149,7 @@ export const allMerchQuery = `*[_type == "merchandise"] {
   },
   link,
   "slug": slug.current
-}`
+}`;
 
 // Get all gallery images from all artists (for gallery page)
 export const allGalleryImagesQuery = `*[_type == "artist" && defined(galleryImages)] {
@@ -213,4 +213,4 @@ export const searchQuery = `{
     "slug": slug.current,
     description
   }
-}`
+}`;

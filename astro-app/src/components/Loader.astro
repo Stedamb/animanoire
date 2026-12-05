@@ -1,6 +1,4 @@
-<div
-  class="fixed inset-0 z-50 flex items-center justify-center bg-background transition-opacity duration-500"
->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-background transition-opacity duration-500">
   <img
     src="/logo.svg"
     alt="Logo"
@@ -13,7 +11,7 @@
 <script>
   const hasSeenLoader = localStorage.getItem('isSeen') === 'true';
   const loader = document.querySelector('div.fixed.inset-0');
-  
+
   if (hasSeenLoader && loader) {
     loader.remove();
   } else {

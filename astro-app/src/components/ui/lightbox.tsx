@@ -45,7 +45,7 @@ export function Lightbox({ images, currentIndex, onClose, onIndexChange }: Light
       >
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 text-white hover:opacity-75 transition-opacity"
+          className="absolute top-4 right-4 text-white transition-opacity hover:opacity-75"
           aria-label="Chiudi"
         >
           <X className="h-8 w-8" />
@@ -58,7 +58,7 @@ export function Lightbox({ images, currentIndex, onClose, onIndexChange }: Light
               e.stopPropagation();
               onIndexChange(currentIndex - 1);
             }}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-white hover:opacity-75 transition-opacity"
+            className="absolute top-1/2 left-4 -translate-y-1/2 text-white transition-opacity hover:opacity-75"
             aria-label="Previous image"
           >
             <ChevronLeft className="h-8 w-8" />
@@ -70,7 +70,7 @@ export function Lightbox({ images, currentIndex, onClose, onIndexChange }: Light
               e.stopPropagation();
               onIndexChange(currentIndex + 1);
             }}
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:opacity-75 transition-opacity"
+            className="absolute top-1/2 right-4 -translate-y-1/2 text-white transition-opacity hover:opacity-75"
             aria-label="Next image"
           >
             <ChevronRight className="h-8 w-8" />
@@ -81,7 +81,7 @@ export function Lightbox({ images, currentIndex, onClose, onIndexChange }: Light
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.9, opacity: 0 }}
-          transition={{ type: "spring", duration: 0.3 }}
+          transition={{ type: 'spring', duration: 0.3 }}
           className="relative max-h-[90vh] max-w-[90vw]"
           onClick={(e) => e.stopPropagation()}
         >
@@ -95,14 +95,14 @@ export function Lightbox({ images, currentIndex, onClose, onIndexChange }: Light
             alt={images[currentIndex].title || ''}
             className="max-h-[90vh] max-w-[90vw] object-contain"
           />
-          
+
           {(images[currentIndex].title || images[currentIndex].technique) && (
             <motion.div
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 20, opacity: 0 }}
               transition={{ delay: 0.1 }}
-              className="absolute bottom-0 left-0 right-0 bg-black/50 p-4 text-white backdrop-blur-xs"
+              className="absolute right-0 bottom-0 left-0 bg-black/50 p-4 text-white backdrop-blur-xs"
             >
               {images[currentIndex].title && (
                 <h3 className="text-lg font-semibold">{images[currentIndex].title}</h3>

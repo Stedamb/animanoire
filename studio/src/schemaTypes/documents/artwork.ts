@@ -24,7 +24,7 @@ export default defineType({
       name: 'ruolo',
       title: 'Ruolo',
       type: 'string',
-      description: 'Ruolo o posizione dell\'opera',
+      description: "Ruolo o posizione dell'opera",
     }),
     defineField({
       name: 'instagram',

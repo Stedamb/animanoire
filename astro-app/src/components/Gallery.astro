@@ -4,19 +4,28 @@ import { Button } from '@/components/ui/button';
 import { getLimitedGalleryImages, fullName } from '@/utils/sanity';
 
 const artists = await getLimitedGalleryImages();
-const galleryImages = artists.flatMap(artist => 
-  (artist.galleryImages || []).map(img => ({
+const galleryImages = artists.flatMap((artist) =>
+  (artist.galleryImages || []).map((img) => ({
     ...img,
-    artistName: fullName(artist)
+    artistName: fullName(artist),
   }))
 );
-
 ---
 
 <section id="gallery" class="relative w-full overflow-hidden py-20">
   <div class="max-w-7xl mx-auto px-4">
-    <h2 class="font-title text-5xl mb-8 text-center opacity-0" data-animation="fadeInUp" data-delay="0.2">Parlano le immagini</h2>
-    <p class="text-xl text-center mb-8 max-w-2xl mx-auto opacity-0" data-animation="fadeIn" data-delay="0.4">
+    <h2
+      class="font-title text-5xl mb-8 text-center opacity-0"
+      data-animation="fadeInUp"
+      data-delay="0.2"
+    >
+      Parlano le immagini
+    </h2>
+    <p
+      class="text-xl text-center mb-8 max-w-2xl mx-auto opacity-0"
+      data-animation="fadeIn"
+      data-delay="0.4"
+    >
       Valuta tu stesso i nostri lavori e nel caso facessimo al caso tuo, non esitare a contattarci.
     </p>
     <Button className="flex mx-auto mb-12 opacity-0" data-animation="fadeInScale" data-delay="0.6">
@@ -33,7 +42,7 @@ const galleryImages = artists.flatMap(artist =>
 </section>
 
 <script>
-  import { setupAnimations } from "@/utils/animations";
+  import { setupAnimations } from '@/utils/animations';
 
-  setupAnimations(document.getElementById("gallery")! as HTMLElement);
+  setupAnimations(document.getElementById('gallery')! as HTMLElement);
 </script>

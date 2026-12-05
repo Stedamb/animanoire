@@ -72,7 +72,9 @@ export interface Merch {
 
 export interface SearchResults {
   artists: Pick<Artist, '_id' | 'name' | 'surname' | 'slug' | 'mainImage'>[];
-  artworks: (Pick<Artwork, '_id' | 'title' | 'slug' | 'image'> & { artist?: Pick<Artist, 'name' | 'surname'> })[];
+  artworks: (Pick<Artwork, '_id' | 'title' | 'slug' | 'image'> & {
+    artist?: Pick<Artist, 'name' | 'surname'>;
+  })[];
   techniques: Pick<Technique, '_id' | 'name' | 'slug' | 'description'>[];
 }
 

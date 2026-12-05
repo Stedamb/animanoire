@@ -22,20 +22,18 @@ const artist = await getArtistBySlug(slug);
 <Layout title={`${fullName(artist)} - Artist`}>
   <div class="relative">
     <section class="relative h-[50vh] min-h-[400px] w-full overflow-hidden bg-black">
-      {
-        artist.mainImage ? (
-          <Fragment>
-            <img
-              class="mx-auto h-full w-full max-w-4xl object-cover"
-              src={urlFor(artist.mainImage).width(1920).height(1080).url()}
-              alt={fullName(artist)}
-            />
-            <div class="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
-          </Fragment>
-        ) : (
-          <div class="h-full w-full bg-muted" />
-        )
-      }
+      {artist.mainImage ? (
+        <Fragment>
+          <img
+            class="mx-auto h-full w-full max-w-4xl object-cover"
+            src={urlFor(artist.mainImage).width(1920).height(1080).url()}
+            alt={fullName(artist)}
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
+        </Fragment>
+      ) : (
+        <div class="h-full w-full bg-muted" />
+      )}
       <div class="absolute bottom-0 left-0 right-0 p-8">
         <div class="mx-auto max-w-[1000px]">
           <div class="flex flex-col gap-2">
@@ -52,11 +50,11 @@ const artist = await getArtistBySlug(slug);
             } -->
             <div class="text-4xl font-bold md:text-5xl lg:text-6xl">
               {fullName(artist)}
-              {
-                artist.ruolo && (
-                  <span class="text-3xl lg:text-4xl font-light text-muted-foreground">{artist.ruolo}</span>
-                )
-              }
+              {artist.ruolo && (
+                <span class="text-3xl lg:text-4xl font-light text-muted-foreground">
+                  {artist.ruolo}
+                </span>
+              )}
             </div>
             <!-- {artist.instagram && (
               <a href={artist.instagram} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 mt-4 text-primary hover:text-primary/80">
@@ -68,17 +66,15 @@ const artist = await getArtistBySlug(slug);
                 <span>@{String(artist.instagram).replace('https://www.instagram.com/', '').replace('/', '') || artist.instagram}</span>
               </a>
             )} -->
-            {
-              artist.techniques && (
-                <div class="mt-4 flex flex-wrap gap-2">
-                  {artist.techniques.map((technique) => (
-                    <span class="font-bold rounded-full bg-primary/10 px-4 py-2 text-sm text-foreground">
-                      {technique.name}
-                    </span>
-                  ))}
-                </div>
-              )
-            }
+            {artist.techniques && (
+              <div class="mt-4 flex flex-wrap gap-2">
+                {artist.techniques.map((technique) => (
+                  <span class="font-bold rounded-full bg-primary/10 px-4 py-2 text-sm text-foreground">
+                    {technique.name}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -93,30 +89,28 @@ const artist = await getArtistBySlug(slug);
       </div>
     </section>
 
-    {
-      artist.galleryImages && artist.galleryImages.length > 0 && (
-        <section class="bg-gradient-to-b from-background to-muted px-8 py-16">
-          <div class="mx-auto max-w-[1000px]">
-            <h2 class="mb-8 text-3xl font-bold">Galleria Artista</h2>
-            <GalleryGrid
-              client:load
-              images={artist.galleryImages
-                .filter(img => img?.asset)
-                .map((image): GalleryImage & { artistName?: string } => ({
-                  _key: image.asset._id,
-                  asset: {
-                    _id: image.asset._id,
-                    _type: image.asset._type,
-                    url: urlFor(image.asset).url()
-                  },
-                  artist: { _id: artist._id, name: artist.name, surname: artist.surname },
-                  alt: image.alt || `${fullName(artist)} artwork`,
-                  artistName: fullName(artist)
-                }))}
-            />
-          </div>
-        </section>
-      )
-    }
+    {artist.galleryImages && artist.galleryImages.length > 0 && (
+      <section class="bg-gradient-to-b from-background to-muted px-8 py-16">
+        <div class="mx-auto max-w-[1000px]">
+          <h2 class="mb-8 text-3xl font-bold">Galleria Artista</h2>
+          <GalleryGrid
+            client:load
+            images={artist.galleryImages
+              .filter((img) => img?.asset)
+              .map((image): GalleryImage & { artistName?: string } => ({
+                _key: image.asset._id,
+                asset: {
+                  _id: image.asset._id,
+                  _type: image.asset._type,
+                  url: urlFor(image.asset).url(),
+                },
+                artist: { _id: artist._id, name: artist.name, surname: artist.surname },
+                alt: image.alt || `${fullName(artist)} artwork`,
+                artistName: fullName(artist),
+              }))}
+          />
+        </div>
+      </section>
+    )}
   </div>
 </Layout>

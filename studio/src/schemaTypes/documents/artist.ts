@@ -37,7 +37,7 @@ export default defineType({
       name: 'ruolo',
       title: 'Ruolo',
       type: 'string',
-      description: 'Ruolo o posizione dell\'artista',
+      description: "Ruolo o posizione dell'artista",
     }),
     defineField({
       name: 'instagram',
@@ -64,24 +64,26 @@ export default defineType({
       name: 'galleryImages',
       title: 'Galleria Immagini',
       type: 'array',
-      of: [{
-        type: 'image',
-        options: {
-          hotspot: true,
+      of: [
+        {
+          type: 'image',
+          options: {
+            hotspot: true,
+          },
+          fields: [
+            defineField({
+              name: 'alt',
+              title: 'Testo Alternativo',
+              type: 'string',
+            }),
+            defineField({
+              name: 'caption',
+              title: 'Didascalia',
+              type: 'string',
+            }),
+          ],
         },
-        fields: [
-          defineField({
-            name: 'alt',
-            title: 'Testo Alternativo',
-            type: 'string',
-          }),
-          defineField({
-            name: 'caption',
-            title: 'Didascalia',
-            type: 'string',
-          }),
-        ],
-      }],
+      ],
     }),
     defineField({
       name: 'techniques',

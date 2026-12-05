@@ -16,33 +16,33 @@ const isHomePage = currentPath === '/';
     <Phone size={32} />
   </a>
 
-  {
-    !isHomePage && (
-      <a href="/" class="absolute left-1/2 top-6 -translate-x-1/2 transform">
-        <img src="/logo.png" alt="Logo" class="h-24 mix-blend-lighten" />
-      </a>
-    )
-  }
+  {!isHomePage && (
+    <a href="/" class="absolute left-1/2 top-6 -translate-x-1/2 transform">
+      <img src="/logo.png" alt="Logo" class="h-24 mix-blend-lighten" />
+    </a>
+  )}
 
   {/* Desktop Menu */}
   <div class="hidden gap-4 p-6 lg:flex">
-    {
-      routes.map((route) => (
-        <Button variant="link" size="sm">
-          {isHomePage && route.path === '/' ? (
-            <div class="text-2xl text-white">
-              {route.label}
-            </div>
-          ) : (
-            <a class="text-2xl text-white" href={route.path}>
-              {route.label}
-            </a>
-          )}
-        </Button>
-      ))
-    }
+    {routes.map((route) => (
+      <Button variant="link" size="sm">
+        {isHomePage && route.path === '/' ? (
+          <div class="text-2xl text-white">{route.label}</div>
+        ) : (
+          <a class="text-2xl text-white" href={route.path}>
+            {route.label}
+          </a>
+        )}
+      </Button>
+    ))}
     <Button variant="none" size="sm" className="ml-auto">
-      <a class="text-2xl text-white flex items-center hover:border-b border-white" href="https://wa.me/393202929963"><Phone size={32} class="!size-5 mr-2"/>Prenota</a>
+      <a
+        class="text-2xl text-white flex items-center hover:border-b border-white"
+        href="https://wa.me/393202929963"
+      >
+        <Phone size={32} class="!size-5 mr-2" />
+        Prenota
+      </a>
     </Button>
   </div>
 </div>
