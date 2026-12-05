@@ -12,46 +12,64 @@
 </div>
 
 <script>
+  /*
+   * Astro's ClientRouter runs a script only once per session, even when a later
+   * page contains it again. So this registers listeners once and handles the
+   * loader of whichever page was just loaded, including after the logo link
+   * brings you back to the home page.
+   */
+
   /** Shortest time the loader stays on screen, in ms. */
   const MIN_VISIBLE_MS = 1500;
   /** Matches the `duration-500` fade on the loader. */
   const FADE_OUT_MS = 500;
   const SEEN_KEY = 'isSeen';
 
-  const loader = document.getElementById('loader');
-
-  if (loader && localStorage.getItem(SEEN_KEY) === 'true') {
-    loader.remove();
-  } else if (loader) {
-    const startTime = Date.now();
-    window.scrollTo({ top: 0 });
-    document.body.style.overflow = 'hidden';
-    loader.querySelector('img')?.classList.replace('opacity-0', 'opacity-100');
-
-    let closed = false;
-    const close = () => {
-      if (closed) return;
-      closed = true;
-      loader.classList.add('opacity-0');
-      setTimeout(() => {
-        loader.remove();
-        document.body.style.overflow = '';
-        localStorage.setItem(SEEN_KEY, 'true');
-      }, FADE_OUT_MS);
-    };
-
-    const closeAfterMinimum = () =>
-      setTimeout(close, Math.max(MIN_VISIBLE_MS - (Date.now() - startTime), 0));
-
-    // After a client-side navigation (e.g. the logo link from an inner page)
-    // the window `load` event has already fired and will not fire again.
-    if (document.readyState === 'complete') {
-      closeAfterMinimum();
-    } else {
-      window.addEventListener('load', closeAfterMinimum, { once: true });
+  declare global {
+    interface Window {
+      __loaderReady?: boolean;
     }
+  }
 
-    // Leaving the page before it finishes: don't keep the overlay around.
-    document.addEventListener('astro:before-preparation', close, { once: true });
+  if (!window.__loaderReady) {
+    window.__loaderReady = true;
+
+    // When the current loader appeared: from navigation start on a full page
+    // load, or when this script first runs after a client-side navigation.
+    let shownAt = document.readyState === 'complete' ? performance.now() : 0;
+    document.addEventListener('astro:after-swap', () => {
+      shownAt = performance.now();
+    });
+
+    // Fires on the first load (after window `load`) and after each navigation.
+    document.addEventListener('astro:page-load', () => {
+      const loader = document.getElementById('loader');
+      if (!loader) return;
+
+      if (localStorage.getItem(SEEN_KEY) === 'true') {
+        loader.remove();
+        return;
+      }
+
+      window.scrollTo({ top: 0 });
+      document.body.style.overflow = 'hidden';
+      loader.querySelector('img')?.classList.replace('opacity-0', 'opacity-100');
+
+      let closed = false;
+      const close = () => {
+        if (closed) return;
+        closed = true;
+        loader.classList.add('opacity-0');
+        setTimeout(() => {
+          loader.remove();
+          document.body.style.overflow = '';
+          localStorage.setItem(SEEN_KEY, 'true');
+        }, FADE_OUT_MS);
+      };
+
+      setTimeout(close, Math.max(MIN_VISIBLE_MS - (performance.now() - shownAt), 0));
+      // Leaving the page before it finishes: don't keep the overlay around.
+      document.addEventListener('astro:before-preparation', close, { once: true });
+    });
   }
 </script>
