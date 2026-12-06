@@ -5,8 +5,6 @@
  * would beat every Tailwind layer (utilities and the theme rules below included).
  */
 @import './fonts.css';
-@import './components/cursor.css' layer(base);
-@import './components/loader.css' layer(base);
 @import './index.css' layer(base);
 @import './container.css' layer(base);
 @import './multimedia.css' layer(base);
